@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { margin-bottom: 20px; }
+        .form-section { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Student Management Dashboard</h1>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-danger">Logout</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>Welcome, <span th:text="${student.name}"></span>!</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Email:</strong> <span th:text="${student.email}"></span></p>
+                <p><strong>Enrollment Date:</strong> <span th:text="${student.enrollmentDate}"></span></p>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Students</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary mb-2" onclick="viewStudents()">View All Students</button>
+                        <button class="btn btn-info mb-2" onclick="toggleForm('getStudentForm')">Get Student by ID</button>
+                        <button class="btn btn-success mb-2" onclick="toggleForm('addStudentForm')">Add New Student</button>
+                        <button class="btn btn-warning mb-2" onclick="toggleForm('updateStudentForm')">Update Student</button>
+                        <button class="btn btn-danger mb-2" onclick="toggleForm('deleteStudentForm')">Delete Student</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Courses</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary mb-2" onclick="viewCourses()">View All Courses</button>
+                        <button class="btn btn-info mb-2" onclick="toggleForm('getCourseForm')">Get Course by ID</button>
+                        <button class="btn btn-success mb-2" onclick="toggleForm('addCourseForm')">Add New Course</button>
+                        <button class="btn btn-warning mb-2" onclick="toggleForm('updateCourseForm')">Update Course</button>
+                        <button class="btn btn-danger mb-2" onclick="toggleForm('deleteCourseForm')">Delete Course</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Enrollments</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary mb-2" onclick="viewEnrollments()">View All Enrollments</button>
+                        <button class="btn btn-info mb-2" onclick="toggleForm('getEnrollmentForm')">Get Enrollment by ID</button>
+                        <button class="btn btn-success mb-2" onclick="toggleForm('addEnrollmentForm')">Add New Enrollment</button>
+                        <button class="btn btn-warning mb-2" onclick="toggleForm('updateEnrollmentForm')">Update Enrollment</button>
+                        <button class="btn btn-danger mb-2" onclick="toggleForm('deleteEnrollmentForm')">Delete Enrollment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="addStudentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Add New Student</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="addStudent(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" name="name" required minlength="2" maxlength="100">
+                        <div class="invalid-feedback">
+                            Please provide a valid name (2-100 characters).
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" required 
+                               pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                               title="Please enter a valid email address">
+                        <div class="invalid-feedback">
+                            Please provide a valid email address.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" required minlength="6">
+                        <div class="invalid-feedback">
+                            Password must be at least 6 characters long.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment Date</label>
+                        <input type="date" class="form-control" name="enrollmentDate" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="getStudentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Get Student by ID</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="getStudent(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Student ID</label>
+                        <input type="number" class="form-control" id="getStudentId" required>
+                    </div>
+                    <button type="submit" class="btn btn-info">Get Student</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="updateStudentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Update Student</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="updateStudent(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Student ID</label>
+                        <input type="number" class="form-control" id="updateStudentId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" id="updateStudentName" required minlength="2" maxlength="100">
+                        <div class="invalid-feedback">
+                            Please provide a valid name (2-100 characters).
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="updateStudentEmail" required
+                               pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                               title="Please enter a valid email address">
+                        <div class="invalid-feedback">
+                            Please provide a valid email address.
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" id="updateStudentPassword" minlength="6">
+                        <div class="invalid-feedback">
+                            Password must be at least 6 characters long.
+                        </div>
+                        <div class="form-text">Leave blank to keep current password.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment Date</label>
+                        <input type="date" class="form-control" id="updateStudentDate" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Update Student</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="deleteStudentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Delete Student</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="deleteStudent(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Student ID</label>
+                        <input type="number" class="form-control" id="deleteStudentId" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Delete Student</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="addCourseForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Add New Course</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="addCourse(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Course Code</label>
+                        <input type="text" class="form-control" name="courseCode" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Course</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="getCourseForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Get Course by ID</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="getCourse(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Course ID</label>
+                        <input type="number" class="form-control" id="getCourseId" required>
+                    </div>
+                    <button type="submit" class="btn btn-info">Get Course</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="updateCourseForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Update Course</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="updateCourse(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Course ID</label>
+                        <input type="number" class="form-control" id="updateCourseId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course Code</label>
+                        <input type="text" class="form-control" id="updateCourseCode" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" id="updateCourseTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="updateCourseDescription"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Update Course</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="deleteCourseForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Delete Course</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="deleteCourse(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Course ID</label>
+                        <input type="number" class="form-control" id="deleteCourseId" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Delete Course</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="addEnrollmentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Add New Enrollment</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="addEnrollment(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Student ID</label>
+                        <input type="number" class="form-control" name="studentId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course ID</label>
+                        <input type="number" class="form-control" name="courseId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment Date</label>
+                        <input type="date" class="form-control" name="enrollmentDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Grade</label>
+                        <input type="text" class="form-control" name="grade">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Enrollment</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="getEnrollmentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Get Enrollment by ID</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="getEnrollment(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment ID</label>
+                        <input type="number" class="form-control" id="getEnrollmentId" required>
+                    </div>
+                    <button type="submit" class="btn btn-info">Get Enrollment</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="updateEnrollmentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Update Enrollment</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="updateEnrollment(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment ID</label>
+                        <input type="number" class="form-control" id="updateEnrollmentId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Student ID</label>
+                        <input type="number" class="form-control" id="updateEnrollmentStudentId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course ID</label>
+                        <input type="number" class="form-control" id="updateEnrollmentCourseId" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment Date</label>
+                        <input type="date" class="form-control" id="updateEnrollmentDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Grade</label>
+                        <input type="text" class="form-control" id="updateEnrollmentGrade">
+                    </div>
+                    <button type="submit" class="btn btn-warning">Update Enrollment</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="deleteEnrollmentForm" class="form-section card mt-4">
+            <div class="card-header">
+                <h5>Delete Enrollment</h5>
+            </div>
+            <div class="card-body">
+                <form onsubmit="deleteEnrollment(event)">
+                    <div class="mb-3">
+                        <label class="form-label">Enrollment ID</label>
+                        <input type="number" class="form-control" id="deleteEnrollmentId" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Delete Enrollment</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="results" class="mt-4"></div>
+    </div>
+
+    <script>
+        function toggleForm(formId) {
+            const form = document.getElementById(formId);
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function viewStudents() {
+            const response = await fetch('/api/students');
+            const students = await response.json();
+            displayResults('Students', students, ['studentId', 'name', 'email', 'enrollmentDate']);
+        }
+
+        async function viewCourses() {
+            const response = await fetch('/api/courses');
+            const courses = await response.json();
+            displayResults('Courses', courses, ['courseId', 'courseCode', 'title', 'description']);
+        }
+
+        async function viewEnrollments() {
+            const response = await fetch('/api/enrollments');
+            const enrollments = await response.json();
+            displayResults('Enrollments', enrollments, ['enrollmentId', 'studentId', 'courseId', 'enrollmentDate', 'grade']);
+        }
+
+        async function getStudent(event) {
+            event.preventDefault();
+            const id = document.getElementById('getStudentId').value;
+            const response = await fetch(`/api/students/${id}`);
+            if (response.ok) {
+                const student = await response.json();
+                displayResults('Student', [student], ['studentId', 'name', 'email', 'enrollmentDate']);
+            } else {
+                alert('Student not found');
+            }
+        }
+
+        async function updateStudent(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Bootstrap validation
+            if (!form.checkValidity()) {
+                event.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            const email = document.getElementById('updateStudentEmail').value;
+            if (!isValidEmail(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            const id = document.getElementById('updateStudentId').value;
+            const data = {
+                name: document.getElementById('updateStudentName').value,
+                email: email,
+                enrollmentDate: document.getElementById('updateStudentDate').value
+            };
+            const password = document.getElementById('updateStudentPassword').value;
+            if (password) data.password = password;
+            
+            try {
+                const response = await fetch(`/api/students/${id}`, { 
+                    method: 'PUT', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify(data) 
+                });
+                if (response.ok) {
+                    alert('Student updated successfully');
+                    form.classList.remove('was-validated');
+                } else {
+                    const errorText = await response.text();
+                    alert('Error updating student: ' + errorText);
+                }
+            } catch (error) {
+                alert('Error updating student: ' + error.message);
+            }
+        }
+
+        async function deleteStudent(event) {
+            event.preventDefault();
+            const id = document.getElementById('deleteStudentId').value;
+            const response = await fetch(`/api/students/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                alert('Student deleted successfully');
+            } else {
+                alert('Error deleting student');
+            }
+        }
+
+        async function getCourse(event) {
+            event.preventDefault();
+            const id = document.getElementById('getCourseId').value;
+            const response = await fetch(`/api/courses/${id}`);
+            if (response.ok) {
+                const course = await response.json();
+                displayResults('Course', [course], ['courseId', 'courseCode', 'title', 'description']);
+            } else {
+                alert('Course not found');
+            }
+        }
+
+        async function updateCourse(event) {
+            event.preventDefault();
+            const id = document.getElementById('updateCourseId').value;
+            const data = {
+                courseCode: document.getElementById('updateCourseCode').value,
+                title: document.getElementById('updateCourseTitle').value,
+                description: document.getElementById('updateCourseDescription').value
+            };
+            const response = await fetch(`/api/courses/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            if (response.ok) {
+                alert('Course updated successfully');
+            } else {
+                alert('Error updating course');
+            }
+        }
+
+        async function deleteCourse(event) {
+            event.preventDefault();
+            const id = document.getElementById('deleteCourseId').value;
+            const response = await fetch(`/api/courses/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                alert('Course deleted successfully');
+            } else {
+                alert('Error deleting course');
+            }
+        }
+
+        async function getEnrollment(event) {
+            event.preventDefault();
+            const id = document.getElementById('getEnrollmentId').value;
+            const response = await fetch(`/api/enrollments/${id}`);
+            if (response.ok) {
+                const enrollment = await response.json();
+                displayResults('Enrollment', [enrollment], ['enrollmentId', 'studentId', 'courseId', 'enrollmentDate', 'grade']);
+            } else {
+                alert('Enrollment not found');
+            }
+        }
+
+        async function updateEnrollment(event) {
+            event.preventDefault();
+            const id = document.getElementById('updateEnrollmentId').value;
+            const data = {
+                studentId: document.getElementById('updateEnrollmentStudentId').value,
+                courseId: document.getElementById('updateEnrollmentCourseId').value,
+                enrollmentDate: document.getElementById('updateEnrollmentDate').value,
+                grade: document.getElementById('updateEnrollmentGrade').value
+            };
+            const response = await fetch(`/api/enrollments/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            if (response.ok) {
+                alert('Enrollment updated successfully');
+            } else {
+                alert('Error updating enrollment');
+            }
+        }
+
+        async function deleteEnrollment(event) {
+            event.preventDefault();
+            const id = document.getElementById('deleteEnrollmentId').value;
+            const response = await fetch(`/api/enrollments/${id}`, { method: 'DELETE' });
+            if (response.ok) {
+                alert('Enrollment deleted successfully');
+            } else {
+                alert('Error deleting enrollment');
+            }
+        }
+
+        async function addStudent(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            // Bootstrap validation
+            if (!form.checkValidity()) {
+                event.stopPropagation();
+                form.classList.add('was-validated');
+                return;
+            }
+            
+            // Additional email validation
+            const email = form.querySelector('[name="email"]').value;
+            if (!isValidEmail(email)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            const formData = new FormData(form);
+            try {
+                const response = await fetch("/api/students", { method: "POST", body: formData });
+                if (response.ok) {
+                    alert("Student added successfully");
+                    form.reset();
+                    form.classList.remove('was-validated');
+                    toggleForm('addStudentForm'); // Hide the form after successful addition
+                } else {
+                    const errorText = await response.text();
+                    alert("Error adding student: " + errorText);
+                }
+            } catch (error) {
+                alert("Error adding student: " + error.message);
+            }
+        }
+
+        async function addCourse(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const response = await fetch("/api/courses", { method: "POST", body: formData });
+            if (response.ok) {
+                alert("Course added successfully");
+                event.target.reset();
+            } else {
+                alert("Error adding course");
+            }
+        }
+
+        async function addEnrollment(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const response = await fetch("/api/enrollments", { method: "POST", body: formData });
+            if (response.ok) {
+                alert("Enrollment added successfully");
+                event.target.reset();
+            } else {
+                alert("Error adding enrollment");
+            }
+        }
+
+        function displayResults(title, data, fields) {
+            let html = `<h3>${title}</h3><table class="table table-striped"><thead><tr>`;
+            fields.forEach(field => html += `<th>${field}</th>`);
+            html += '</tr></thead><tbody>';
+            data.forEach(item => {
+                html += '<tr>';
+                fields.forEach(field => html += `<td>${item[field] || ''}</td>`);
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            document.getElementById('results').innerHTML = html;
+        }
+
+        // Email validation helper function
+        function isValidEmail(email) {
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailRegex.test(email);
+        }
+    </script>
+</body>
+</html>
